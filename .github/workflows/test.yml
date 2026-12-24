@@ -1,0 +1,28 @@
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python: '3.9'
+            pins: 'sphinx==6.2.1'
+          - python: '3.12'
+            pins: 'sphinx'
+          - python: '3.13'
+            pins: 'sphinx myst-parser'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv venv
+      - run: uv pip install -e . pytest ${{ matrix.pins }}
+      - run: uv run --no-sync pytest -q
